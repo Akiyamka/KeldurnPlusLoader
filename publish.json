@@ -1,0 +1,22 @@
+{
+  "base_url": "https://updates.example.org/keldurn/",
+  "remote": { "ssh": "deploy@updates.example.org", "path": "/srv/www/keldurn" },
+  "key": "../.keldurn-publish/signing-key.pem",
+  "game": {
+    "exclude": ["*.pdb", "state", "logs", ".keldurn-loader"],
+    "launch": {
+      "exe": "keldurn-linux.exe",
+      "args": ["--data", "{data}", "--state-dir", "{root}/state"]
+    }
+  },
+  "addons": {
+    "target": "state/AddOns",
+    "sources": [
+      { "name": "!KeldurnCompat",     "from": "../keldurn-linux/.build/state/manual-play/AddOns/!KeldurnCompat",
+        "exclude": ["*.keldurn-win", "future-castbar"] },
+      { "name": "KeldurnChatButtons", "from": "../keldurn-linux/.build/state/manual-play/AddOns/KeldurnChatButtons" },
+      { "name": "pfUI",               "from": "../keldurn-linux/.build/state/manual-play/AddOns/pfUI" },
+      { "name": "!Questie",           "from": "../keldurn-linux/.build/state/manual-play/AddOns/!Questie" }
+    ]
+  }
+}
