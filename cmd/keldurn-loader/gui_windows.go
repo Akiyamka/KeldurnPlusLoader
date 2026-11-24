@@ -462,8 +462,7 @@ func (u *ui) done() {
 
 // pickDataDir asks the player once where the official Keldurn client is installed.
 func (u *ui) pickDataDir(st *update.State) bool {
-	msgBox(u.hwnd, "Укажите папку, в которую установлен обычный клиент Keldurn (в ней есть папка KeldurnData).\n\n"+
-		"Это нужно сделать один раз.", mbIconInformation)
+	msgBox(u.hwnd, "Укажите папку, в которую установлен обычный клиент Keldurn (в ней есть папка KeldurnData).", mbIconInformation)
 	for {
 		buf := make([]uint16, 1024)
 		bi := browseInfo{
