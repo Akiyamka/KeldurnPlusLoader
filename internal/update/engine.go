@@ -188,23 +188,35 @@ func (e *engine) run(ctx context.Context) (*Result, error) {
 	sort.Strings(remove)
 
 	// Download everything first; nothing in the install folder changes until all of it is here.
+	// Staged files survive a cancelled or broken run, so the next start only fetches the rest.
 	staging := filepath.Join(root, StateDir, "staging")
-	os.RemoveAll(staging)
 	if err := os.MkdirAll(staging, 0o755); err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(staging)
+	wanted := map[string]bool{}
+	for _, j := range jobs {
+		name := j.file.SHA256
+		if j.self {
+			name = "self-" + name
+		}
+		j.staged = filepath.Join(staging, name)
+		wanted[name] = true
+	}
+	if old, err := os.ReadDir(staging); err == nil {
+		for _, d := range old {
+			if !wanted[d.Name()] {
+				os.RemoveAll(filepath.Join(staging, d.Name()))
+			}
+		}
+	}
 
 	var total int64
 	for _, j := range jobs {
 		total += j.file.Packed
 	}
 	e.emit(true, func(p *Progress) { *p = Progress{Stage: StageDownloading, Total: total} })
-	for i, j := range jobs {
-		j.staged = filepath.Join(staging, fmt.Sprintf("%d-%s", i, j.file.SHA256))
-		if err := e.download(ctx, j); err != nil {
-			return nil, err
-		}
+	if err := e.downloadAll(ctx, jobs); err != nil {
+		return nil, err
 	}
 
 	// Install.
@@ -277,7 +289,60 @@ func (e *engine) run(ctx context.Context) (*Result, error) {
 	if commitErr != nil {
 		return nil, commitErr
 	}
+	os.RemoveAll(staging)
 	return res, nil
+}
+
+// downloadParallel is how many objects are fetched at once; thousands of small files
+// (voice packs) would otherwise spend most of the time waiting on round trips.
+const downloadParallel = 6
+
+// downloadAll stages every job's content, reusing files already staged by an earlier run.
+// The first error stops the remaining downloads.
+func (e *engine) downloadAll(ctx context.Context, jobs []*job) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	queue := make(chan *job)
+	var (
+		wg       sync.WaitGroup
+		errOnce  sync.Once
+		firstErr error
+	)
+	fail := func(err error) {
+		errOnce.Do(func() { firstErr = err; cancel() })
+	}
+	for w := 0; w < downloadParallel; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := range queue {
+				if ctx.Err() != nil {
+					continue
+				}
+				if have, err := hashFile(j.staged); err == nil && have == j.file.SHA256 {
+					e.emit(false, func(p *Progress) { p.Done += j.file.Packed; p.File = j.targets[0] })
+					continue
+				}
+				if err := e.download(ctx, j); err != nil {
+					fail(err)
+				}
+			}
+		}()
+	}
+	for _, j := range jobs {
+		if ctx.Err() != nil {
+			break
+		}
+		queue <- j
+	}
+	close(queue)
+	wg.Wait()
+	if firstErr != nil {
+		// A sibling cancelled by the first failure reports context.Canceled; the cause is firstErr,
+		// unless the caller itself cancelled.
+		return firstErr
+	}
+	return ctx.Err()
 }
 
 func (e *engine) get(ctx context.Context, url string) (*http.Response, error) {

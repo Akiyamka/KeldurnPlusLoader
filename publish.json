@@ -17,7 +17,10 @@
         "exclude": ["*.keldurn-win", "future-castbar"] },
       { "name": "KeldurnChatButtons", "from": "../keldurn-linux/.build/state/manual-play/AddOns/KeldurnChatButtons" },
       { "name": "pfUI",               "from": "../keldurn-linux/.build/state/manual-play/AddOns/pfUI" },
-      { "name": "!Questie",           "from": "../keldurn-linux/.build/state/manual-play/AddOns/!Questie" }
+      { "name": "!Questie",           "from": "../keldurn-linux/.build/state/manual-play/AddOns/!Questie" },
+      { "name": "KeldurnNarrator",    "from": "../keldurn-linux/crates/keldurn-linux/addons/KeldurnNarrator" },
+      { "name": "CatQuest_Voices",    "from": "../keldurn-linux/.build/state/manual-play/AddOns/CatQuest_Voices" },
+      { "name": "CatQuest_Books",     "from": "../keldurn-linux/.build/state/manual-play/AddOns/CatQuest_Books" }
     ]
   }
 }

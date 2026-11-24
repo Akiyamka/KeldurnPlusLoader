@@ -44,6 +44,7 @@ TRUSTED_PUB = REPO / "internal" / "update" / "trusted.pub"
 CACHE = REPO / ".build" / "objects"
 SKIP = [".git", ".gitignore", ".DS_Store", "Thumbs.db", "desktop.ini", "__pycache__", "*.orig", "*.rej", "*.bak", "*.swp", "*~"]
 STATE_DIR = ".keldurn-loader"
+PRECOMPRESSED = {".ogg", ".mp3", ".zip", ".png", ".jpg", ".jpeg"}  # gzip cannot shrink these; pack them fast
 RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 
 
@@ -86,10 +87,12 @@ class SSHRemote:
         return {n for n in out.split() if len(n) == 64}
 
     def upload(self, files):
+        """files: paths inside CACHE; the list goes through stdin (thousands of names overflow argv)."""
         if not files:
             return
-        run(["rsync", "-t", "--chmod=F644", "-e", "ssh -o BatchMode=yes", *map(str, files),
-             f"{self.host}:{self.path}/objects/"])
+        names = "\n".join(Path(f).name for f in files).encode()
+        run(["rsync", "-t", "--chmod=F644", "-e", "ssh -o BatchMode=yes", "--files-from=-",
+             f"{CACHE}/", f"{self.host}:{self.path}/objects/"], data=names)
 
     def put_manifest(self, data):
         p = shlex.quote(self.path)
@@ -225,7 +228,8 @@ def pack(path, sha):
         CACHE.mkdir(parents=True, exist_ok=True)
         tmp = obj.with_suffix(".tmp")
         with open(path, "rb") as src, open(tmp, "wb") as raw:
-            with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9, mtime=0, filename="") as gz:
+            level = 1 if Path(path).suffix.lower() in PRECOMPRESSED else 9
+            with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=level, mtime=0, filename="") as gz:
                 shutil.copyfileobj(src, gz, 1 << 20)
         os.replace(tmp, obj)
     return obj

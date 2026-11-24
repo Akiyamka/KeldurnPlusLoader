@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -289,5 +290,70 @@ func TestDuplicateCaseInsensitive(t *testing.T) {
 	}}
 	if m.Validate() == nil {
 		t.Fatal("case-insensitive duplicate accepted")
+	}
+}
+
+// A file already staged by an interrupted run is reused instead of downloaded again.
+func TestResumesFromStaging(t *testing.T) {
+	s := newServer(t)
+	root := t.TempDir()
+	s.publish(1, map[string]map[string]string{"addons": {"a.ogg": "voice A", "b.ogg": "voice B"}}, nil)
+	staging := filepath.Join(root, StateDir, "staging")
+	os.MkdirAll(staging, 0o755)
+	os.WriteFile(filepath.Join(staging, sum([]byte("voice A"))), []byte("voice A"), 0o644)
+	os.WriteFile(filepath.Join(staging, sum([]byte("voice B"))), []byte("half of B"), 0o644) // broken off mid-file
+	os.WriteFile(filepath.Join(staging, strings.Repeat("0", 64)), []byte("stale"), 0o644)
+
+	if _, err := s.sync(t, root, ""); err != nil {
+		t.Fatal(err)
+	}
+	if n := s.objectGets(); n != 1 {
+		t.Fatalf("downloaded %d objects, want 1 (A was already staged)", n)
+	}
+	if read(t, filepath.Join(root, "a.ogg")) != "voice A" || read(t, filepath.Join(root, "b.ogg")) != "voice B" {
+		t.Fatal("wrong content")
+	}
+	if _, err := os.Stat(staging); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("staging not cleaned after success")
+	}
+}
+
+// Many files download in parallel and all land correctly.
+func TestManyFiles(t *testing.T) {
+	s := newServer(t)
+	root := t.TempDir()
+	files := map[string]string{}
+	for i := 0; i < 300; i++ {
+		files[fmt.Sprintf("Sounds/q/%d.ogg", i)] = fmt.Sprintf("line %d", i)
+	}
+	s.publish(1, map[string]map[string]string{"addons": files}, nil)
+	res, err := s.sync(t, root, "")
+	if err != nil || len(res.Updated) != 300 {
+		t.Fatalf("%v, updated %d", err, len(res.Updated))
+	}
+	for p, c := range files {
+		if read(t, filepath.Join(root, p)) != c {
+			t.Fatalf("%s wrong", p)
+		}
+	}
+}
+
+// When one object is missing on the server, the run fails and installs nothing.
+func TestMissingObjectFailsWhole(t *testing.T) {
+	s := newServer(t)
+	root := t.TempDir()
+	files := map[string]string{}
+	for i := 0; i < 50; i++ {
+		files[fmt.Sprintf("f%d", i)] = fmt.Sprintf("c%d", i)
+	}
+	s.publish(1, map[string]map[string]string{"addons": files}, nil)
+	s.mu.Lock()
+	delete(s.objects, sum([]byte("c7")))
+	s.mu.Unlock()
+	if _, err := s.sync(t, root, ""); err == nil {
+		t.Fatal("missing object not reported")
+	}
+	if _, err := os.Stat(filepath.Join(root, "f1")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("files installed despite a failed download")
 	}
 }
