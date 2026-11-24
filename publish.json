@@ -4,8 +4,9 @@
   "key": "../.keldurn-publish/signing-key.pem",
   "game": {
     "exclude": ["*.pdb", "state", "logs", ".keldurn-loader"],
+    "rename": { "keldurn-linux.exe": "KeldurnPlusGame.exe" },
     "launch": {
-      "exe": "keldurn-linux.exe",
+      "exe": "KeldurnPlusGame.exe",
       "args": ["--data", "{data}", "--state-dir", "{root}/state"]
     }
   },

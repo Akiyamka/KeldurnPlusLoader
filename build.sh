@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/KeldurnLoader.exe (Windows, no dependencies) and dist/keldurn-loader (Linux, for testing).
+# Build dist/KeldurnPlus.exe (Windows, no dependencies) and dist/keldurn-loader (Linux, for testing).
 # Usage: bash build.sh [--test]
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
@@ -18,7 +18,7 @@ go test ./...
 
 flags=(-trimpath -buildvcs=false)
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build "${flags[@]}" \
-    -ldflags "-H windowsgui -s -w -X main.version=$ver" -o dist/KeldurnLoader.exe ./cmd/keldurn-loader
+    -ldflags "-H windowsgui -s -w -X main.version=$ver" -o dist/KeldurnPlus.exe ./cmd/keldurn-loader
 CGO_ENABLED=0 go build "${flags[@]}" -ldflags "-s -w -X main.version=$ver" -o dist/keldurn-loader ./cmd/keldurn-loader
-echo "$ver" > dist/KeldurnLoader.version
+echo "$ver" > dist/KeldurnPlus.version
 ls -l dist

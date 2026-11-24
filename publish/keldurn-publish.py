@@ -8,9 +8,10 @@ Commands:
                           (rebuild the loader afterwards; old loaders will reject manifests signed by a new key)
   addons [--dry-run]      publish the addon folders listed in the config ("addons" component)
   game DIR [--exe NAME] [--version V] [--dry-run]
-                          publish a Windows build folder as the "game" component
+                          publish a Windows build folder as the "game" component; files listed in
+                          game.rename (build path -> install path) are installed under the new name
   loader [EXE] [--dry-run]
-                          publish a new loader executable (default dist/KeldurnLoader.exe); installed
+                          publish a new loader executable (default dist/KeldurnPlus.exe); installed
                           loaders replace themselves with it on their next start
   status                  show what is published
   gc                      delete objects that neither the current nor the previous manifest uses
@@ -398,19 +399,24 @@ class Publisher:
     def cmd_game(self):
         g = self.cfg["game"]
         launch = {"exe": self.args.exe or g["launch"]["exe"], "args": g["launch"]["args"]}
-        files = collect(self.args.dir, "", g.get("exclude", ()))
+        rename = g.get("rename", {})
+        files = []
+        for path, local in collect(self.args.dir, "", g.get("exclude", ())):
+            path = rename.get(path, path)
+            check_path(path)
+            files.append((path, local))
         if launch["exe"] not in {p for p, _ in files}:
             die(f"{launch['exe']} is not in {self.args.dir} (pass --exe NAME)")
         version = self.args.version or Path(self.args.dir).resolve().name
         self.publish("game", component(files, version, launch))
 
     def cmd_loader(self):
-        exe = Path(self.args.exe or REPO / "dist" / "KeldurnLoader.exe")
+        exe = Path(self.args.exe or REPO / "dist" / "KeldurnPlus.exe")
         if not exe.is_file():
             die(f"{exe} not found; build it with build.sh")
         ver_file = exe.with_suffix(".version")
         version = self.args.version or (ver_file.read_text().strip() if ver_file.exists() else time.strftime("%Y%m%d-%H%M%S"))
-        self.publish("loader", component([("KeldurnLoader.exe", exe)], version))
+        self.publish("loader", component([("KeldurnPlus.exe", exe)], version))
 
     def cmd_status(self):
         data = self.remote.read("manifest.json")

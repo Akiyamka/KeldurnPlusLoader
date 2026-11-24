@@ -52,6 +52,7 @@ func (s *State) Save(root string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
+	hideDir(dir)
 	data, err := json.MarshalIndent(s, "", " ")
 	if err != nil {
 		return err

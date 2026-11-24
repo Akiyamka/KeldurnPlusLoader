@@ -5,8 +5,8 @@
   "RT_MANIFEST": {
     "#1": {
       "0409": {
-        "identity": { "name": "Keldurn.Loader", "version": "" },
-        "description": "Keldurn updater",
+        "identity": { "name": "KeldurnPlus", "version": "" },
+        "description": "Keldurn Plus",
         "minimum-os": "win7",
         "execution-level": "as invoker",
         "ui-access": false,
@@ -30,11 +30,11 @@
         "fixed": { "file_version": "0.0.0.0", "product_version": "0.0.0.0" },
         "info": {
           "0409": {
-            "CompanyName": "Keldurn (home build)",
-            "FileDescription": "Keldurn — проверка обновлений и запуск игры",
-            "InternalName": "KeldurnLoader",
-            "OriginalFilename": "KeldurnLoader.exe",
-            "ProductName": "Keldurn Loader",
+            "CompanyName": "Keldurn Plus",
+            "FileDescription": "Keldurn Plus",
+            "InternalName": "KeldurnPlus",
+            "OriginalFilename": "KeldurnPlus.exe",
+            "ProductName": "Keldurn Plus",
             "LegalCopyright": "Home use"
           }
         }

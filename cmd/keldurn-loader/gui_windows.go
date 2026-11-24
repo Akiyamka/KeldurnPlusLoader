@@ -118,7 +118,7 @@ const (
 	errorAlreadyExist = 183
 )
 
-const appTitle = "Keldurn"
+const appTitle = "Keldurn Plus"
 
 type wndClassEx struct {
 	size       uint32
@@ -183,7 +183,7 @@ func (u *ui) px(v int) int32 { return int32(v * u.dpi / 96) }
 
 func main() {
 	// One loader at a time: a second double-click just exits.
-	_, _, lastErr := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(u16(`Local\KeldurnLoader`))))
+	_, _, lastErr := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(u16(`Local\KeldurnPlus`))))
 	if errno, ok := lastErr.(syscall.Errno); ok && errno == errorAlreadyExist {
 		return
 	}
@@ -263,7 +263,7 @@ func (u *ui) createWindow() error {
 	icon, _, _ := pLoadImageW.Call(inst, uintptr(unsafe.Pointer(u16("APP"))), imageIcon, 0, 0, lrDefaultSize|lrShared)
 	cursor, _, _ := pLoadCursorW.Call(0, 32512 /* IDC_ARROW */)
 	brush, _, _ := pGetSysColorBrush.Call(colorWindow)
-	class := u16("KeldurnLoaderWindow")
+	class := u16("KeldurnPlusWindow")
 	wc := wndClassEx{
 		wndProc:    syscall.NewCallback(wndProc),
 		instance:   inst,
@@ -420,7 +420,7 @@ func (u *ui) done() {
 	default:
 		var inUse *update.InUseError
 		if errors.As(err, &inUse) {
-			msgBox(u.hwnd, "Игра уже запущена — обновить её сейчас нельзя.\n\nЗакройте игру и запустите Keldurn снова.", mbIconWarning)
+			msgBox(u.hwnd, "Игра уже запущена — обновить её сейчас нельзя.\n\nЗакройте игру и запустите Keldurn Plus снова.", mbIconWarning)
 			pDestroyWindow.Call(u.hwnd)
 			return
 		}

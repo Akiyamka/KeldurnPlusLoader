@@ -54,7 +54,7 @@ func syncOptions(root, self string, progress func(update.Progress)) (update.Opti
 		Root:      root,
 		SelfPath:  self,
 		Key:       key,
-		UserAgent: "KeldurnLoader/" + version,
+		UserAgent: "KeldurnPlus/" + version,
 		Progress:  progress,
 	}, nil
 }
