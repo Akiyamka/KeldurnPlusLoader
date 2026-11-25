@@ -357,3 +357,24 @@ func TestMissingObjectFailsWhole(t *testing.T) {
 		t.Fatal("files installed despite a failed download")
 	}
 }
+
+// With state.json lost, files already in place are claimed again, so a later manifest can drop them.
+func TestReclaimsAfterLostState(t *testing.T) {
+	s := newServer(t)
+	root := t.TempDir()
+	s.publish(1, map[string]map[string]string{"addons": {"keep.lua": "k", "drop.lua": "d"}}, nil)
+	if _, err := s.sync(t, root, ""); err != nil {
+		t.Fatal(err)
+	}
+	os.Remove(filepath.Join(root, StateDir, "state.json"))
+	if res, err := s.sync(t, root, ""); err != nil || len(res.Updated) != 0 {
+		t.Fatalf("resync: %v %+v", err, res)
+	}
+	s.publish(2, map[string]map[string]string{"addons": {"keep.lua": "k"}}, nil)
+	if _, err := s.sync(t, root, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "drop.lua")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("file not removed after state.json was lost")
+	}
+}

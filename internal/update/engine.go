@@ -276,10 +276,17 @@ func (e *engine) run(ctx context.Context) (*Result, error) {
 		if g := m.Components[GameComponent]; g != nil {
 			st.Launch = g.Launch
 		}
-		// Ownership now matches the manifest exactly (stale entries of other paths were removed above).
+		// Ownership now matches the manifest exactly: drop paths it no longer lists, and claim the
+		// ones that were already correct on disk (e.g. after state.json was lost), so a later
+		// manifest that drops them can remove them.
 		for p := range st.Files {
 			if _, ok := want[strings.ToLower(p)]; !ok {
 				delete(st.Files, p)
+			}
+		}
+		for _, f := range want {
+			if _, ok := st.Files[f.Path]; !ok {
+				st.remember(root, f.Path, f.SHA256)
 			}
 		}
 	}
