@@ -1,8 +1,8 @@
-# keldurn-loader (Keldurn Plus)
+# KeldurnPlusLoader (Keldurn Plus)
 
-Загрузчик для Windows-сборки своего клиента Keldurn — на Windows он называется Keldurn Plus. При запуске он сверяется с сервером,
+Загрузчик для Windows-сборки своего клиента KeldurnPlus: `KeldurnPlusLoader.exe`, окно называется «Keldurn Plus». При запуске он сверяется с сервером,
 скачивает изменившиеся файлы (сборку игры, аддоны, новую версию себя) и запускает игру.
-Это один `KeldurnPlus.exe` без зависимостей и без консольного окна, с небольшим окном
+Это один `KeldurnPlusLoader.exe` без зависимостей и без консольного окна, с небольшим окном
 и прогрессбаром.
 
 ## Как это устроено
@@ -17,15 +17,20 @@ https://updates.example.org/keldurn/            ←  deploy@updates.example.org:
 * Манифест подписан ключом ed25519. Закрытый ключ хранится только у издателя,
   открытый вшит в загрузчик (`internal/update/trusted.pub`). Подменённый на сервере файл
   загрузчик не примет. Манифест с номером ниже уже установленного тоже не примет.
-* Установочная папка — та, где лежит `KeldurnPlus.exe`. Скачиваются только файлы,
+* Установочная папка — та, где лежит `KeldurnPlusLoader.exe`. Скачиваются только файлы,
   у которых не совпал sha256, по 6 одновременно. Всё скачанное сначала складывается
   в `.keldurn-loader\staging`, а установленные файлы заменяются только после того,
   как скачано всё. Поэтому оборванная закачка не ломает игру. При следующем запуске
   загрузчик докачивает только недостающее, уже скачанное он берёт из staging.
 * Самообновление: если на сервере новый загрузчик, он скачивается вместе с остальным
-  и подменяет `KeldurnPlus.exe`. Старый остаётся как `KeldurnPlus.exe.old`. В текущем запуске
-  ещё работает старая версия, новая начинает работать со следующего запуска, и тогда же
-  удаляется `.old`. Версия загрузчика видна внизу его окна.
+  и записывается на место того exe, из которого загрузчик запущен, под тем же именем. Старый
+  остаётся рядом с суффиксом `.old`. В текущем запуске ещё работает старая версия, новая
+  начинает работать со следующего запуска, и тогда же удаляется `.old`. Версия загрузчика
+  видна внизу его окна.
+* Имя файла загрузчик сам не меняет. Установки, сделанные до переименования, продолжают
+  работать как `KeldurnPlus.exe` и обновляются. Чтобы привести такую установку к новому
+  имени, закройте загрузчик, переименуйте `KeldurnPlus.exe` в `KeldurnPlusLoader.exe`
+  и поправьте ярлык.
 * Загрузчик удаляет только те файлы, которые сам когда-то поставил и которые пропали
   из манифеста. Настройки, SavedVariables и чужие аддоны он не трогает.
 * Если нет сети, загрузчик спросит, запустить ли игру без обновления. Если игра запущена,
@@ -43,8 +48,8 @@ https://updates.example.org/keldurn/            ←  deploy@updates.example.org:
 ```
 C:\Games\Keldurn\              ← официальный клиент (KeldurnData\Data находится сам)
 C:\Games\KeldurnPlus\          ← любая отдельная папка, не внутри официального клиента
-├── KeldurnPlus.exe            ← запускать это (ярлык на рабочий стол)
-├── KeldurnPlusGame.exe        ← компонент game (keldurn-linux.exe из сборки, переименованный)
+├── KeldurnPlusLoader.exe      ← запускать это (ярлык на рабочий стол)
+├── KeldurnPlusGame.exe        ← компонент game (keldurn-plus.exe из сборки, переименованный)
 ├── ...                          (всё, что было в папке сборки)
 ├── state\AddOns\pfUI\...      ← компонент addons
 ├── logs\
@@ -54,7 +59,7 @@ C:\Games\KeldurnPlus\          ← любая отдельная папка, н�
 ## Публикация (отсюда, с Linux)
 
 ```bash
-cd /path/to/workspace/keldurn-loader
+cd /path/to/workspace/KeldurnPlusLoader
 P="python3 -I publish/keldurn-publish.py"
 
 $P status                                  # что сейчас опубликовано, место на сервере
@@ -70,8 +75,8 @@ bash build.sh && $P loader                 # пересобрать и выло�
 
   | Аддон | Откуда берётся (где его править) |
   |---|---|
-  | `KeldurnNarrator` | `keldurn-linux/crates/keldurn-linux/addons/KeldurnNarrator` — исходники в репозитории |
-  | `!KeldurnCompat`, `KeldurnChatButtons`, `pfUI`, `!Questie`, `CatQuest_Voices`, `CatQuest_Books` | `keldurn-linux/.build/state/manual-play/AddOns/` — копия, с которой играешь на Linux |
+  | `KeldurnNarrator` | `KeldurnPlus/crates/keldurn-plus/addons/KeldurnNarrator` — исходники в репозитории |
+  | `!KeldurnCompat`, `KeldurnChatButtons`, `pfUI`, `!Questie`, `CatQuest_Voices`, `CatQuest_Books` | `KeldurnPlus/.build/state/manual-play/AddOns/` — копия, с которой играешь на Linux |
 
   Копия официального клиента (`/path/to/workspace/Keldurn/KeldurnData/settings/AddOns`)
   **не публикуется** и меняться не должна. Если правка случайно оказалась там,
@@ -79,7 +84,7 @@ bash build.sh && $P loader                 # пересобрать и выло�
   изменённые файлы в `manual-play`.
 * `game` выкладывает всю папку сборки. Имя exe и аргументы запуска берутся из
   `publish.json` → `game.launch`. Имя exe можно переопределить ключом `--exe`.
-  `game.rename` переименовывает файлы при установке: `keldurn-linux.exe` → `KeldurnPlusGame.exe`.
+  `game.rename` переименовывает файлы при установке: `keldurn-plus.exe` → `KeldurnPlusGame.exe`.
 * После каждой публикации с сервера удаляются объекты, которые не нужны ни текущему,
   ни предыдущему манифесту.
 * `--local DIR` публикует в локальную папку вместо сервера (для тестов).
@@ -87,17 +92,17 @@ bash build.sh && $P loader                 # пересобрать и выло�
 ## Сборка
 
 ```bash
-bash build.sh       # vet + тесты + dist/KeldurnPlus.exe (Windows) и dist/keldurn-loader (Linux, для проверки)
+bash build.sh       # vet + тесты + dist/KeldurnPlusLoader.exe (Windows) и dist/keldurn-plus-loader (Linux, для проверки)
 ```
 
 Go берётся из mise (`1.26.3`), все кэши лежат в `.build/` (см. `env.sh`).
 Иконка, сведения о версии и манифест приложения (стили Windows, DPI) встраиваются
-через `go-winres` из `cmd/keldurn-loader/winres/`.
+через `go-winres` из `cmd/keldurn-plus-loader/winres/`.
 
 Проверить загрузчик на Linux против настоящего сервера (скачает всё, ~2 ГБ):
 
 ```bash
-dist/keldurn-loader -root /tmp/kl-test -no-launch
+dist/keldurn-plus-loader -root /tmp/kl-test -no-launch
 ```
 
 Или против локальной копии, не трогая сервер:
@@ -105,7 +110,7 @@ dist/keldurn-loader -root /tmp/kl-test -no-launch
 ```bash
 $P --local .build/e2e/server addons          # публикация в локальную папку
 python3 -I -m http.server 18765 --bind 127.0.0.1 --directory .build/e2e/server &
-KELDURN_UPDATE_URL=http://127.0.0.1:18765/ dist/keldurn-loader -root .build/e2e/client -no-launch
+KELDURN_UPDATE_URL=http://127.0.0.1:18765/ dist/keldurn-plus-loader -root .build/e2e/client -no-launch
 ```
 
 `KELDURN_UPDATE_URL` меняет адрес сервера и для Windows-версии.

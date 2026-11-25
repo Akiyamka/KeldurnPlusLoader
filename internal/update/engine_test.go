@@ -253,9 +253,9 @@ func TestOfflineIsNetError(t *testing.T) {
 func TestSelfUpdate(t *testing.T) {
 	s := newServer(t)
 	root := t.TempDir()
-	self := filepath.Join(root, "KeldurnPlus.exe")
+	self := filepath.Join(root, "KeldurnPlusLoader.exe")
 	os.WriteFile(self, []byte("loader v1"), 0o755)
-	s.publish(1, map[string]map[string]string{"loader": {"KeldurnPlus.exe": "loader v2"}}, nil)
+	s.publish(1, map[string]map[string]string{"loader": {"KeldurnPlusLoader.exe": "loader v2"}}, nil)
 	res, err := s.sync(t, root, self)
 	if err != nil || !res.LoaderUpdated {
 		t.Fatalf("self update: %v %+v", err, res)

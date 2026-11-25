@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish Keldurn updates for keldurn-loader.
+"""Publish Keldurn updates for KeldurnPlusLoader.
 
     python3 -I publish/keldurn-publish.py [--config publish.json] [--local DIR] COMMAND
 
@@ -11,7 +11,7 @@ Commands:
                           publish a Windows build folder as the "game" component; files listed in
                           game.rename (build path -> install path) are installed under the new name
   loader [EXE] [--dry-run]
-                          publish a new loader executable (default dist/KeldurnPlus.exe); installed
+                          publish a new loader executable (default dist/KeldurnPlusLoader.exe); installed
                           loaders replace themselves with it on their next start
   status                  show what is published
   gc                      delete objects that neither the current nor the previous manifest uses
@@ -415,12 +415,12 @@ class Publisher:
         self.publish("game", component(files, version, launch))
 
     def cmd_loader(self):
-        exe = Path(self.args.exe or REPO / "dist" / "KeldurnPlus.exe")
+        exe = Path(self.args.exe or REPO / "dist" / "KeldurnPlusLoader.exe")
         if not exe.is_file():
             die(f"{exe} not found; build it with build.sh")
         ver_file = exe.with_suffix(".version")
         version = self.args.version or (ver_file.read_text().strip() if ver_file.exists() else time.strftime("%Y%m%d-%H%M%S"))
-        self.publish("loader", component([("KeldurnPlus.exe", exe)], version))
+        self.publish("loader", component([("KeldurnPlusLoader.exe", exe)], version))
 
     def cmd_status(self):
         data = self.remote.read("manifest.json")

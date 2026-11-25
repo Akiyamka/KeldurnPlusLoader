@@ -5,7 +5,7 @@
   "RT_MANIFEST": {
     "#1": {
       "0409": {
-        "identity": { "name": "KeldurnPlus", "version": "" },
+        "identity": { "name": "KeldurnPlusLoader", "version": "" },
         "description": "Keldurn Plus",
         "minimum-os": "win7",
         "execution-level": "as invoker",
@@ -31,9 +31,9 @@
         "info": {
           "0409": {
             "CompanyName": "Keldurn Plus",
-            "FileDescription": "Keldurn Plus",
-            "InternalName": "KeldurnPlus",
-            "OriginalFilename": "KeldurnPlus.exe",
+            "FileDescription": "Keldurn Plus Loader",
+            "InternalName": "KeldurnPlusLoader",
+            "OriginalFilename": "KeldurnPlusLoader.exe",
             "ProductName": "Keldurn Plus",
             "LegalCopyright": "Home use"
           }

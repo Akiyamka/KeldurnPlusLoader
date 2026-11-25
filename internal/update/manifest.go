@@ -27,6 +27,7 @@ const LoaderComponent = "loader"
 const GameComponent = "game"
 
 // StateDir is the loader's own folder inside the install folder; manifests may not write into it.
+// It keeps the pre-rename name so existing installs keep their state.
 const StateDir = ".keldurn-loader"
 
 //go:embed trusted.pub

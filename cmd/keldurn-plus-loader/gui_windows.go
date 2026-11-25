@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"keldurn-loader/internal/update"
+	"keldurn-plus-loader/internal/update"
 )
 
 func init() { runtime.LockOSThread() } // all window calls stay on the main thread
@@ -183,7 +183,7 @@ func (u *ui) px(v int) int32 { return int32(v * u.dpi / 96) }
 
 func main() {
 	// One loader at a time: a second double-click just exits.
-	_, _, lastErr := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(u16(`Local\KeldurnPlus`))))
+	_, _, lastErr := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(u16(`Local\KeldurnPlusLoader`))))
 	if errno, ok := lastErr.(syscall.Errno); ok && errno == errorAlreadyExist {
 		return
 	}
@@ -263,7 +263,7 @@ func (u *ui) createWindow() error {
 	icon, _, _ := pLoadImageW.Call(inst, uintptr(unsafe.Pointer(u16("APP"))), imageIcon, 0, 0, lrDefaultSize|lrShared)
 	cursor, _, _ := pLoadCursorW.Call(0, 32512 /* IDC_ARROW */)
 	brush, _, _ := pGetSysColorBrush.Call(colorWindow)
-	class := u16("KeldurnPlusWindow")
+	class := u16("KeldurnPlusLoaderWindow")
 	wc := wndClassEx{
 		wndProc:    syscall.NewCallback(wndProc),
 		instance:   inst,

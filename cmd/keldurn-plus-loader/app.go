@@ -1,4 +1,4 @@
-// Command keldurn-loader updates a Keldurn client folder from the publish server and starts the game.
+// Command keldurn-plus-loader updates a Keldurn client folder from the publish server and starts the game.
 //
 // The install folder is the folder the loader executable sits in. The loader brings it in line with
 // the signed manifest at the base URL (see internal/update), then starts the game component's
@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"keldurn-loader/internal/update"
+	"keldurn-plus-loader/internal/update"
 )
 
 const defaultBaseURL = "https://updates.example.org/keldurn/"
@@ -54,7 +54,7 @@ func syncOptions(root, self string, progress func(update.Progress)) (update.Opti
 		Root:      root,
 		SelfPath:  self,
 		Key:       key,
-		UserAgent: "KeldurnPlus/" + version,
+		UserAgent: "KeldurnPlusLoader/" + version,
 		Progress:  progress,
 	}, nil
 }
@@ -151,7 +151,7 @@ func startGame(root string, cmd *exec.Cmd) error {
 	if err := os.MkdirAll(logs, 0o755); err == nil {
 		pruneLogs(logs, 10)
 		if f, err := os.Create(filepath.Join(logs, "game-"+time.Now().Format("20060102-150405")+".log")); err == nil {
-			fmt.Fprintf(f, "keldurn-loader %s: %s %q\n", version, cmd.Path, cmd.Args[1:])
+			fmt.Fprintf(f, "keldurn-plus-loader %s: %s %q\n", version, cmd.Path, cmd.Args[1:])
 			cmd.Stdout, cmd.Stderr = f, f
 			defer f.Close()
 		}

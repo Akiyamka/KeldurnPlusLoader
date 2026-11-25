@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/KeldurnPlus.exe (Windows, no dependencies) and dist/keldurn-loader (Linux, for testing).
+# Build dist/KeldurnPlusLoader.exe (Windows, no dependencies) and dist/keldurn-plus-loader (Linux, for testing).
 # Usage: bash build.sh [--test]
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
@@ -13,12 +13,12 @@ go vet ./...
 go test ./...
 
 # Icon, version info and the manifest (visual styles, DPI awareness) go into a .syso resource object.
-(cd cmd/keldurn-loader && "$GOPATH/bin/go-winres" make --in winres/winres.json \
+(cd cmd/keldurn-plus-loader && "$GOPATH/bin/go-winres" make --in winres/winres.json \
     --product-version "0.1.$num.0" --file-version "0.1.$num.0" --arch amd64)
 
 flags=(-trimpath -buildvcs=false)
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build "${flags[@]}" \
-    -ldflags "-H windowsgui -s -w -X main.version=$ver" -o dist/KeldurnPlus.exe ./cmd/keldurn-loader
-CGO_ENABLED=0 go build "${flags[@]}" -ldflags "-s -w -X main.version=$ver" -o dist/keldurn-loader ./cmd/keldurn-loader
-echo "$ver" > dist/KeldurnPlus.version
+    -ldflags "-H windowsgui -s -w -X main.version=$ver" -o dist/KeldurnPlusLoader.exe ./cmd/keldurn-plus-loader
+CGO_ENABLED=0 go build "${flags[@]}" -ldflags "-s -w -X main.version=$ver" -o dist/keldurn-plus-loader ./cmd/keldurn-plus-loader
+echo "$ver" > dist/KeldurnPlusLoader.version
 ls -l dist

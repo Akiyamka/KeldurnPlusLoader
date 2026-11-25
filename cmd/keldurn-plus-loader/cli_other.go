@@ -13,7 +13,7 @@ import (
 	"os/signal"
 	"path/filepath"
 
-	"keldurn-loader/internal/update"
+	"keldurn-plus-loader/internal/update"
 )
 
 func main() {
@@ -73,6 +73,6 @@ func main() {
 }
 
 func fail(err error) {
-	fmt.Fprintln(os.Stderr, "keldurn-loader:", err)
+	fmt.Fprintln(os.Stderr, "keldurn-plus-loader:", err)
 	os.Exit(1)
 }
