@@ -75,8 +75,8 @@ bash build.sh && $P loader                 # пересобрать и выло�
 
   | Аддон | Откуда берётся (где его править) |
   |---|---|
-  | `KeldurnNarrator` | `KeldurnPlus/crates/keldurn-plus/addons/KeldurnNarrator` — исходники в репозитории |
-  | `!KeldurnCompat`, `KeldurnChatButtons`, `pfUI`, `!Questie`, `CatQuest_Voices`, `CatQuest_Books` | `KeldurnPlus/.build/state/manual-play/AddOns/` — копия, с которой играешь на Linux |
+  | `KeldurnNarrator` | `KeldurnPlus/.build/state/manual-play/AddOns/KeldurnNarrator`: копия, которую ставит `KeldurnPlus/scripts/keldurn-narrator-setup.py`. Код правится в репозитории (`KeldurnPlus/crates/keldurn-plus/addons/KeldurnNarrator`), а установщик копирует его сюда и генерирует `Data/` (книги, русские названия мест) из архива CatQuest. В репозитории `Data/` нет, поэтому публикуется копия |
+  | `!KeldurnCompat`, `KeldurnChatButtons`, `pfUI`, `!Questie`, `CatQuest_Voices`, `CatQuest_Books` | `KeldurnPlus/.build/state/manual-play/AddOns/`: копия, с которой играешь на Linux (`!KeldurnCompat`, `!Questie`, `pfUI` и др. в git-репозитории этой папки) |
 
   Копия официального клиента (`/path/to/workspace/Keldurn/KeldurnData/settings/AddOns`)
   **не публикуется** и меняться не должна. Если правка случайно оказалась там,
