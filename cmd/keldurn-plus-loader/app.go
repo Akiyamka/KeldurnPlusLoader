@@ -65,10 +65,15 @@ var errNeedData = errors.New("не найдена папка с данными K
 // errNotPublished means there is nothing to start: no game component has been installed yet.
 var errNotPublished = errors.New("игра ещё не установлена: на сервере не опубликована сборка (компонент game)")
 
-// dataDirFor normalises a folder the player points at: the Keldurn folder, KeldurnData, or Data itself.
+// dataDirFor normalises a folder the player points at to the game data of the official client.
+// Since Keldurn moved to Turtle WoW (2026-11-27) that is the vd-native engine's MPQ chain,
+// <home>\profile\client\Data, with the home at %LOCALAPPDATA%\Keldurn\vd-native by default. The
+// player may point at the Keldurn folder, the vd-native home, its client folder, or Data itself.
 func dataDirFor(dir string) (string, bool) {
 	for _, c := range []string{
-		filepath.Join(dir, "KeldurnData", "Data"),
+		filepath.Join(dir, "vd-native", "profile", "client", "Data"),
+		filepath.Join(dir, "profile", "client", "Data"),
+		filepath.Join(dir, "client", "Data"),
 		filepath.Join(dir, "Data"),
 		dir,
 	} {
@@ -79,30 +84,23 @@ func dataDirFor(dir string) (string, bool) {
 	return "", false
 }
 
-func isDataDir(dir string) bool {
-	if fi, err := os.Stat(filepath.Join(dir, "objects")); err != nil || !fi.IsDir() {
-		return false
-	}
-	m, _ := filepath.Glob(filepath.Join(dir, "manifest-*.json"))
-	return len(m) > 0
-}
+// dataArchives are archives every vd-native Data folder holds: the stock base set and Turtle's top
+// patch. The pre-Turtle content store (KeldurnData\Data, objects and a manifest) does not match.
+var dataArchives = []string{"dbc.MPQ", "interface.MPQ", "model.MPQ", "patch-Z.MPQ"}
 
-// findDataDir looks in the usual places for the official client's data next to or near the loader.
-func findDataDir(root string) (string, bool) {
-	parent := filepath.Dir(root)
-	cands := []string{root, parent, filepath.Join(parent, "Keldurn")}
-	for _, env := range []string{"USERPROFILE", "LOCALAPPDATA", "APPDATA"} {
-		if base := os.Getenv(env); base != "" {
-			for _, sub := range []string{"Keldurn", `Downloads\Keldurn`, `Desktop\Keldurn`, `Programs\Keldurn`, `Games\Keldurn`} {
-				cands = append(cands, filepath.Join(base, sub))
-			}
+func isDataDir(dir string) bool {
+	for _, name := range dataArchives {
+		if fi, err := os.Stat(filepath.Join(dir, name)); err != nil || !fi.Mode().IsRegular() {
+			return false
 		}
 	}
-	for _, d := range []string{`C:\Games\Keldurn`, `D:\Games\Keldurn`, `C:\Keldurn`, `D:\Keldurn`} {
-		cands = append(cands, d)
-	}
-	for _, c := range cands {
-		if d, ok := dataDirFor(c); ok {
+	return true
+}
+
+// findDataDir looks where the official launcher installs the game: %LOCALAPPDATA%\Keldurn\vd-native.
+func findDataDir(root string) (string, bool) {
+	if base := os.Getenv("LOCALAPPDATA"); base != "" {
+		if d, ok := dataDirFor(filepath.Join(base, "Keldurn")); ok {
 			return d, true
 		}
 	}

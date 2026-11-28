@@ -460,15 +460,15 @@ func (u *ui) done() {
 	pDestroyWindow.Call(u.hwnd)
 }
 
-// pickDataDir asks the player once where the official Keldurn client is installed.
+// pickDataDir asks the player once where the official Keldurn client keeps its game data.
 func (u *ui) pickDataDir(st *update.State) bool {
-	msgBox(u.hwnd, "Укажите папку, в которую установлен обычный клиент Keldurn (в ней есть папка KeldurnData).", mbIconInformation)
+	msgBox(u.hwnd, "Не найдены данные игры Keldurn.\n\nЗапустите обычный клиент Keldurn, чтобы он скачал игру, или укажите папку vd-native (обычно %LOCALAPPDATA%\\Keldurn\\vd-native).", mbIconInformation)
 	for {
 		buf := make([]uint16, 1024)
 		bi := browseInfo{
 			owner:       u.hwnd,
 			displayName: &buf[0],
-			title:       u16("Папка с клиентом Keldurn"),
+			title:       u16("Папка vd-native клиента Keldurn"),
 			flags:       0x0001 | 0x0040, // BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE
 		}
 		pidl, _, _ := pSHBrowseForFolderW.Call(uintptr(unsafe.Pointer(&bi)))
@@ -484,7 +484,7 @@ func (u *ui) pickDataDir(st *update.State) bool {
 			st.Save(u.root)
 			return true
 		}
-		if msgBox(u.hwnd, "В папке\n"+dir+"\nнет данных Keldurn (KeldurnData\\Data).\n\nВыбрать другую папку?", mbYesNo|mbIconWarning) != idYes {
+		if msgBox(u.hwnd, "В папке\n"+dir+"\nнет данных игры Keldurn (profile\\client\\Data с архивами MPQ).\n\nВыбрать другую папку?", mbYesNo|mbIconWarning) != idYes {
 			return false
 		}
 	}

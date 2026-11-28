@@ -36,17 +36,18 @@ https://updates.example.org/keldurn/            ←  deploy@updates.example.org:
 * Если нет сети, загрузчик спросит, запустить ли игру без обновления. Если игра запущена,
   он попросит её закрыть.
 * Аргументы запуска берутся из манифеста. `{root}` заменяется на установочную папку,
-  `{data}` — на папку данных официального клиента (`...\KeldurnData\Data`). Загрузчик ищет
-  её в своей папке, в соседней `..\Keldurn`, в `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%`
-  (подпапки `Keldurn`, `Downloads\Keldurn`, `Desktop\Keldurn`, `Programs\Keldurn`,
-  `Games\Keldurn`) и в `C:\Games\Keldurn`, `D:\Games\Keldurn`, `C:\Keldurn`, `D:\Keldurn`.
-  Если не найдёт, спросит папку через диалог и запомнит выбор в `state.json`.
+  `{data}` — на папку с данными игры официального клиента. С перехода Keldurn на Turtle WoW
+  (2026-11-27) это MPQ-архивы движка vd-native: `%LOCALAPPDATA%\Keldurn\vd-native\profile\client\Data`,
+  их скачивает обычный лаунчер Keldurn. Загрузчик ищет их там; если не найдёт, спросит папку
+  через диалог (подойдёт папка `Keldurn`, `vd-native`, `client` или сама `Data`) и запомнит выбор
+  в `state.json`. Старое хранилище `KeldurnData\Data` (данные до Turtle) больше не подходит:
+  папка, сохранённая раньше, перестаёт приниматься, и загрузчик ищет данные заново.
 * Вывод игры пишется в `logs\game-*.log` (хранятся последние 10).
 
 Раскладка на ПК (по умолчанию, меняется в `publish.json`):
 
 ```
-C:\Games\Keldurn\              ← официальный клиент (KeldurnData\Data находится сам)
+C:\Games\Keldurn\              ← официальный лаунчер; данные игры он ставит в %LOCALAPPDATA%\Keldurn\vd-native
 C:\Games\KeldurnPlus\          ← любая отдельная папка, не внутри официального клиента
 ├── KeldurnPlusLoader.exe      ← запускать это (ярлык на рабочий стол)
 ├── KeldurnPlusGame.exe        ← компонент game (keldurn-plus.exe из сборки, переименованный)
