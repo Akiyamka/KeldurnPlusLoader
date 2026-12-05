@@ -2,3 +2,6 @@
 /dist/
 *.syso
 __pycache__/
+/publish.local.json
+/*.pem
+/.env

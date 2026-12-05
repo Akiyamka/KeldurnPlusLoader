@@ -18,7 +18,7 @@ import (
 	"keldurn-plus-loader/internal/update"
 )
 
-const defaultBaseURL = "https://updates.example.org/keldurn/"
+var defaultBaseURL string // set by build.sh for a release channel
 
 var version = "dev" // set by build.sh
 
@@ -27,7 +27,7 @@ func baseURL() string {
 	if u == "" {
 		u = defaultBaseURL
 	}
-	if !strings.HasSuffix(u, "/") {
+	if u != "" && !strings.HasSuffix(u, "/") {
 		u += "/"
 	}
 	return u
@@ -45,12 +45,16 @@ func selfPath() (string, error) {
 }
 
 func syncOptions(root, self string, progress func(update.Progress)) (update.Options, error) {
+	url := baseURL()
+	if url == "" {
+		return update.Options{}, errors.New("не задан адрес обновлений (KELDURN_UPDATE_URL)")
+	}
 	key, err := update.TrustedKey()
 	if err != nil {
 		return update.Options{}, err
 	}
 	return update.Options{
-		BaseURL:   baseURL(),
+		BaseURL:   url,
 		Root:      root,
 		SelfPath:  self,
 		Key:       key,

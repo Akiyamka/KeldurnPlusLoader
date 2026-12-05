@@ -1,28 +1,49 @@
 {
   "base_url": "https://updates.example.org/keldurn/",
-  "remote": { "ssh": "deploy@updates.example.org", "path": "/srv/www/keldurn" },
-  "key": "../.keldurn-publish/signing-key.pem",
+  "remote": {
+    "ssh": "deploy@updates.example.org",
+    "path": "/srv/www/keldurn"
+  },
+  "key": ".build/signing-key.pem",
   "game": {
-    "exclude": ["*.pdb", "state", "logs", ".keldurn-loader"],
-    "rename": { "keldurn-plus.exe": "KeldurnPlusGame.exe" },
+    "exclude": [
+      "*.pdb",
+      "state",
+      "logs",
+      ".keldurn-loader"
+    ],
+    "rename": {
+      "keldurn-plus.exe": "KeldurnPlusGame.exe"
+    },
     "launch": {
       "exe": "KeldurnPlusGame.exe",
-      "args": ["--data", "{data}", "--state-dir", "{root}/state"]
+      "args": [
+        "--data",
+        "{data}",
+        "--state-dir",
+        "{root}/state"
+      ]
     }
   },
   "addons": {
     "target": "state/AddOns",
     "sources": [
-      { "name": "!KeldurnCompat",     "from": "../KeldurnPlus/.build/state/manual-play/AddOns/!KeldurnCompat",
-        "exclude": ["*.keldurn-win", "future-castbar"] },
-      { "name": "KeldurnChatButtons", "from": "../KeldurnPlus/.build/state/manual-play/AddOns/KeldurnChatButtons" },
-      { "name": "pfUI",               "from": "../KeldurnPlus/.build/state/manual-play/AddOns/pfUI" },
-      { "name": "Bagshui",            "from": "../KeldurnPlus/.build/state/manual-play/AddOns/Bagshui" },
-      { "name": "!Questie",           "from": "../KeldurnPlus/.build/state/manual-play/AddOns/!Questie" },
-      { "name": "KeldurnNarrator",    "from": "../KeldurnPlus/.build/state/manual-play/AddOns/KeldurnNarrator" },
-      { "name": "KeldurnSwing",       "from": "../KeldurnPlus/.build/state/manual-play/AddOns/KeldurnSwing" },
-      { "name": "CatQuest_Voices",    "from": "../KeldurnPlus/.build/state/manual-play/AddOns/CatQuest_Voices" },
-      { "name": "CatQuest_Books",     "from": "../KeldurnPlus/.build/state/manual-play/AddOns/CatQuest_Books" }
+      {
+        "name": "!KeldurnCompat",
+        "from": "../KeldurnPlusAddons/addons/!KeldurnCompat"
+      },
+      {
+        "name": "KeldurnChatButtons",
+        "from": "../KeldurnPlusAddons/addons/KeldurnChatButtons"
+      },
+      {
+        "name": "KeldurnMacros",
+        "from": "../KeldurnPlusAddons/addons/KeldurnMacros"
+      },
+      {
+        "name": "KeldurnSwing",
+        "from": "../KeldurnPlusAddons/addons/KeldurnSwing"
+      }
     ]
   }
 }
