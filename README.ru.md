@@ -32,3 +32,7 @@ python3 -I publish/keldurn-publish.py --local .build/test-server addons --versio
 Поместите `KeldurnPlusLoader.exe` в отдельную папку и запустите. Он определит папку данных vd-native или попросит её указать. Клиент хранит аддоны в `state/AddOns`, вывод игры в `logs`, а состояние обновлений в `.keldurn-loader`.
 
 Установки со старым именем загрузчика `KeldurnPlus.exe` обновляют файл под тем же именем. Игра в обоих случаях устанавливается как `KeldurnPlusGame.exe`.
+
+## Лицензия
+
+Исходный код загрузчика распространяется по [лицензии MIT](LICENSE).
