@@ -43,6 +43,10 @@
       {
         "name": "KeldurnSwing",
         "from": "../KeldurnPlusAddons/addons/KeldurnSwing"
+      },
+      {
+        "name": "pfUI",
+        "from": "../KeldurnPlusAddons/addons/pfUI"
       }
     ]
   }
